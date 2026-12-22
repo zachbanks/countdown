@@ -255,6 +255,17 @@ pub struct Template {
     pub is_default: bool,
 }
 
+/// A named, reusable list of checklist items. Applying it copies the
+/// items; later edits don't reach checklists made from it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChecklistTemplate {
+    pub id: i64,
+    pub name: String,
+    pub items: Vec<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
 /// A tracked date.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {

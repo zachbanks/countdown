@@ -4,7 +4,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::{Harness, alert_statuses, pairs, utc};
+use common::{Harness, alert_statuses, pairs, to_version_5, utc};
 use countdown::store::Store;
 use serde_json::json;
 
@@ -137,6 +137,7 @@ async fn yearly_entries_from_before_custom_repeats_keep_their_date() {
 /// `repeats_yearly` column, and no stored current occurrence.
 fn downgrade_to_v2(h: &Harness) {
     let conn = rusqlite::Connection::open(h.db_path()).unwrap();
+    to_version_5(&conn);
     conn.execute_batch(
         "ALTER TABLE entries ADD COLUMN repeats_yearly INTEGER;
          UPDATE entries SET repeats_yearly = CASE repeat WHEN '1y' THEN 1 WHEN '' THEN 0 END;

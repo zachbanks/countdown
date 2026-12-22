@@ -14,6 +14,8 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
+mod checklists;
+
 type AppState = Arc<App>;
 
 pub fn routes(app: AppState) -> Router {
@@ -35,6 +37,7 @@ pub fn routes(app: AppState) -> Router {
         .route("/templates/{id}/default", post(set_default_template))
         .route("/parse", post(parse))
         .route("/settings", get(get_settings).patch(update_settings))
+        .merge(checklists::routes())
         .fallback(|| async { ApiError(AppError::not_found("endpoint")) })
         .layer(middleware::from_fn_with_state(app.clone(), require_token))
         .with_state(app);
