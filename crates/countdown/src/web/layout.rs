@@ -6,10 +6,11 @@ use crate::view::{Countdown, TargetView};
 use maud::{DOCTYPE, Markup, html};
 
 /// The tabs: path, label, and the key after `g` that opens it.
-const TABS: [(&str, &str, &str); 5] = [
+const TABS: [(&str, &str, &str); 6] = [
     ("/", "Countdowns", "c"),
     ("/calculator", "Calculator", "k"),
     ("/templates", "Templates", "t"),
+    ("/checklists", "Checklists", "l"),
     ("/trash", "Trash", "r"),
     ("/settings", "Settings", "s"),
 ];
@@ -74,7 +75,7 @@ fn dialogs() -> Markup {
         ("A", "Archive"),
         ("#", "Move to Trash"),
         ("U", "Undo"),
-        ("G then C, K, T, R, S", "Go to a Tab"),
+        ("G then C, K, T, L, R, S", "Go to a Tab"),
         ("Esc", "Close or Leave a Field"),
         ("⌘Enter", "Save a Form"),
         ("B", "Back to Countdowns"),

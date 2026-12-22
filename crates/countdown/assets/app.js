@@ -312,6 +312,7 @@
     { title: "Go to Countdowns", hint: "G C", run: () => go("/") },
     { title: "Go to Calculator", hint: "G K", run: () => go("/calculator") },
     { title: "Go to Templates", hint: "G T", run: () => go("/templates") },
+    { title: "Go to Checklists", hint: "G L", run: () => go("/checklists") },
     { title: "Go to Trash", hint: "G R", run: () => go("/trash") },
     { title: "Go to Settings", hint: "G S", run: () => go("/settings") },
     { title: "Notification Settings", hint: "", run: () => go("/settings#notifications") },
@@ -430,7 +431,14 @@
   }
 
   // src/keys.ts
-  var TABS = { c: "/", k: "/calculator", t: "/templates", r: "/trash", s: "/settings" };
+  var TABS = {
+    c: "/",
+    k: "/calculator",
+    t: "/templates",
+    l: "/checklists",
+    r: "/trash",
+    s: "/settings"
+  };
   var G_WINDOW_MS = 1200;
   var pendingG = 0;
   async function act(action) {

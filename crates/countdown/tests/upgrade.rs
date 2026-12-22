@@ -2,13 +2,14 @@
 
 mod common;
 
-use common::{Harness, alert_statuses, pairs};
+use common::{Harness, alert_statuses, pairs, to_version_5};
 use countdown::store::Store;
 
 /// Turns the database back into a version 1 one, as the old server left
 /// it: alert lists without the implied "0", and no day-of alert rows.
 fn downgrade(h: &Harness) {
     let conn = rusqlite::Connection::open(h.db_path()).unwrap();
+    to_version_5(&conn);
     conn.execute_batch(
         "UPDATE entries SET offsets = '14d' WHERE offsets <> '';
          UPDATE templates SET offsets = '7d,1d' WHERE name = 'Event';
@@ -50,10 +51,32 @@ async fn old_alert_lists_gain_the_day_of_alert_after_an_upgrade() {
 }
 
 #[tokio::test]
+async fn a_version_5_database_keeps_its_data_and_gains_checklists() {
+    let mut h = Harness::new();
+    let gym = h.add("Gym 7/30/2026 @14d #event").await;
+    let before = h.get(&format!("/api/v1/entries/{}", gym["id"])).await;
+    to_version_5(&rusqlite::Connection::open(h.db_path()).unwrap());
+
+    h.restart();
+    h.tick().await;
+
+    let after = h.get(&format!("/api/v1/entries/{}", gym["id"])).await;
+    assert_eq!(after, before);
+    let (status, body) = h
+        .post(
+            "/api/v1/checklists/templates",
+            serde_json::json!({ "name": "Gym bag" }),
+        )
+        .await;
+    assert_eq!(status, axum::http::StatusCode::CREATED, "{body}");
+}
+
+#[tokio::test]
 async fn the_old_home_assistant_keys_are_removed() {
     // HA moved to a webhook; the old token must not linger in the file.
     let mut h = Harness::new();
     let conn = rusqlite::Connection::open(h.db_path()).unwrap();
+    to_version_5(&conn);
     conn.execute_batch(
         "INSERT INTO settings (key, value) VALUES
              ('notify.ha_url', 'http://ha.test'),

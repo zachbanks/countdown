@@ -400,7 +400,7 @@ an automation ran. Check the automation's trace in HA once.
 ### Web UI
 
 Open the server's address in a browser. The tabs are Countdowns,
-Calculator, Templates, Trash and Settings. The pages need no login,
+Calculator, Templates, Checklists, Trash and Settings. The pages need no login,
 because the private network is the access boundary. Only `/api/v1`
 needs the token.
 
@@ -421,6 +421,8 @@ needs the token.
   common format, or pick them with the calendar buttons (a typed time
   is kept). Syntax Reference (or R) shows and hides the syntax sheet.
 - **Templates:** edit, create, delete, or make a template the default.
+- **Checklists:** checklist templates (see [Checklists](#checklists)).
+  Each one has its own page at `/checklists/templates/{id}`.
 - **Trash:** deleted and archived entries. Open one to restore it.
 - **Settings:** theme (System follows the device; Light, Dark, One
   Dark, Tokyo Night), home zone, alert time, default channels,
@@ -435,7 +437,7 @@ The UI is keyboard-first. Cmd-K (Ctrl-K) opens the command bar: jump to
 a countdown or tab, run a command, or quick-add the typed line. Press ?
 for every shortcut. Some: N or / for a new countdown, J / K to move
 between cards, Enter to open, E to edit (Esc leaves without saving),
-A to archive, # to delete, U to undo, G then C, K, T, R or S to switch tabs, Cmd-Enter to save.
+A to archive, # to delete, U to undo, G then C, K, T, L, R or S to switch tabs, Cmd-Enter to save.
 
 htmx is vendored in `crates/countdown/assets/`, so the pages load no
 third-party scripts. The rest of the browser code is TypeScript (see
@@ -505,6 +507,15 @@ characters. Each entry is in at most one group. In Custom sort, drag
 cards within their group. The API takes and returns `group` ("" or
 null is no group).
 
+### Checklists
+
+A checklist template is a named list of items you reuse, such as
+"Travel" or "Dentist". Make one under Checklists → New Checklist
+Template: a name (up to 60 characters, unique ignoring case) and the
+items, one per line. Blank lines and repeated items are dropped. A
+template has at most 100 items of up to 200 characters each. Deleting a
+template does not change the checklists made from it.
+
 ### Alert offsets
 
 Offsets are comma-separated: `30m`, `2h`, `1d`, `1w`, `1mo`, `1y`. An
@@ -532,6 +543,7 @@ All endpoints need `Authorization: Bearer <token>`. Errors are
 | `POST /api/v1/entries/{id}/restore`, `/archive` | Restore or archive. |
 | `GET`, `POST /api/v1/templates`; `GET`, `PATCH`, `DELETE /api/v1/templates/{id}` | Templates. |
 | `POST /api/v1/templates/{id}/default` | Make a template the default. |
+| `GET`, `POST /api/v1/checklists/templates`; `GET`, `PATCH`, `DELETE /api/v1/checklists/templates/{id}` | Checklist templates: `{"name", "items": ["..."]}`. `items` replaces the list. |
 | `POST /api/v1/parse` | Preview `{"line"}` without saving, or calculate `{"start", "end", "in"}` like dcalc. |
 | `GET`, `PATCH /api/v1/settings` | Home zone, alert time, default channels. |
 

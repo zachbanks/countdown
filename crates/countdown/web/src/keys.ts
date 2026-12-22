@@ -6,7 +6,14 @@ import { focusQuickAdd, openShortcuts, paletteKey, togglePalette } from "./palet
 import { editPath, entryOfEdit } from "./paths.ts";
 
 /** G then one of these keys opens a tab. */
-const TABS: Record<string, string> = { c: "/", k: "/calculator", t: "/templates", r: "/trash", s: "/settings" };
+const TABS: Record<string, string> = {
+  c: "/",
+  k: "/calculator",
+  t: "/templates",
+  l: "/checklists",
+  r: "/trash",
+  s: "/settings",
+};
 const G_WINDOW_MS = 1200;
 
 let pendingG = 0;

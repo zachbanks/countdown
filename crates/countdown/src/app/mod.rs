@@ -4,6 +4,7 @@
 mod appearance;
 mod calendar;
 mod channel_status;
+mod checklists;
 mod error;
 mod groups;
 mod input;
@@ -14,6 +15,7 @@ mod types;
 
 pub use appearance::{DEFAULT_FONT, SYSTEM_THEME};
 pub use channel_status::ChannelStatus;
+pub use checklists::{ChecklistTemplateInput, ChecklistTemplateView};
 pub use error::{AppError, AppResult};
 pub use notify::{NotifyInput, NotifyView, SecretChange, Source};
 pub use order::CardSort;

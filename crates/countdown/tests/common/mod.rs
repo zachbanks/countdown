@@ -284,6 +284,19 @@ fn build_app(path: &std::path::Path, clock: Arc<FakeClock>, senders: Senders) ->
     Arc::new(app)
 }
 
+/// The tables added after version 5 (the last schema before
+/// checklists), newest first.
+const AFTER_V5: [&str; 2] = ["checklist_template_items", "checklist_templates"];
+
+/// Turns the database back into a version 5 one: no checklist tables.
+/// Older downgrades start here.
+pub fn to_version_5(conn: &rusqlite::Connection) {
+    for table in AFTER_V5 {
+        conn.execute_batch(&format!("DROP TABLE {table};")).unwrap();
+    }
+    conn.execute_batch("PRAGMA user_version = 5;").unwrap();
+}
+
 /// `(offset, status)` pairs of an entry's alerts, in fire order.
 pub fn alert_statuses(entry: &Value) -> Vec<(String, String)> {
     entry["alerts"]

@@ -28,6 +28,7 @@ const COMMANDS: Item[] = [
   { title: "Go to Countdowns", hint: "G C", run: () => go("/") },
   { title: "Go to Calculator", hint: "G K", run: () => go("/calculator") },
   { title: "Go to Templates", hint: "G T", run: () => go("/templates") },
+  { title: "Go to Checklists", hint: "G L", run: () => go("/checklists") },
   { title: "Go to Trash", hint: "G R", run: () => go("/trash") },
   { title: "Go to Settings", hint: "G S", run: () => go("/settings") },
   { title: "Notification Settings", hint: "", run: () => go("/settings#notifications") },
