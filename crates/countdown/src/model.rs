@@ -266,6 +266,29 @@ pub struct ChecklistTemplate {
     pub updated_at: DateTime<Utc>,
 }
 
+/// The items for one occurrence of one entry.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Checklist {
+    pub id: i64,
+    pub entry_id: i64,
+    pub occurrence: u32,
+    /// The occurrence's wall-clock time in the home zone.
+    pub due_local: NaiveDateTime,
+    pub items: Vec<ChecklistItem>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChecklistItem {
+    /// 0 until saved.
+    pub id: i64,
+    pub text: String,
+    pub done_at: Option<DateTime<Utc>>,
+    /// The checklist template it was copied from, while it exists.
+    pub template_id: Option<i64>,
+    /// That template's name (read only).
+    pub template: Option<String>,
+}
+
 /// A tracked date.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {

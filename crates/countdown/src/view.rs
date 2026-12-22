@@ -1,8 +1,10 @@
 //! What the user sees for an entry: the countdown, dates in the home
 //! zone, alerts. Used by the JSON API.
 
-use crate::model::{Alert, AlertStatus, Channel, Effective, Entry, EntryState, Settings};
-use chrono::{DateTime, Duration, NaiveDateTime, Utc};
+use crate::model::{
+    Alert, AlertStatus, Channel, Checklist, Effective, Entry, EntryState, Settings,
+};
+use chrono::{DateTime, Duration, NaiveDate, NaiveDateTime, Utc};
 use chrono_tz::Tz;
 use datekit_core::calc::ClockStyle;
 use datekit_core::date_expr::ParsedExpr;
@@ -247,9 +249,40 @@ pub struct EntryView {
     pub occurrence: u32,
     /// Alerts of the current occurrence, by fire time.
     pub alerts: Vec<AlertView>,
+    /// The current occurrence's checklist count; `None` has no items.
+    pub checklist: Option<ChecklistSummary>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub trashed_at: Option<DateTime<Utc>>,
+}
+
+/// How far along a checklist is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ChecklistSummary {
+    pub total: usize,
+    pub done: usize,
+    /// Every item is done.
+    pub complete: bool,
+    /// The occurrence's date, home zone.
+    pub due_date: NaiveDate,
+}
+
+impl ChecklistSummary {
+    /// The count of `checklist`; `None` when it has no items.
+    pub fn of(checklist: &Checklist) -> Option<ChecklistSummary> {
+        let total = checklist.items.len();
+        let done = checklist
+            .items
+            .iter()
+            .filter(|i| i.done_at.is_some())
+            .count();
+        (total > 0).then_some(ChecklistSummary {
+            total,
+            done,
+            complete: done == total,
+            due_date: checklist.due_local.date(),
+        })
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -306,6 +339,7 @@ impl EntryView {
                 .filter(|a| a.occurrence == entry.occurrence)
                 .map(|a| AlertView::new(a, entry.has_time, home))
                 .collect(),
+            checklist: None,
             created_at: entry.created_at,
             updated_at: entry.updated_at,
             trashed_at: entry.trashed_at,

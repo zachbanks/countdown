@@ -25,6 +25,11 @@ pub fn card(entry: &EntryView) -> Markup {
             div.when {
                 (when(&entry.target))
                 @if let Some(text) = &entry.repeat_text { span.repeat title="Repeats" { "↻ " (text) } }
+                @if let Some(c) = &entry.checklist {
+                    span.checklist-chip.complete[c.complete] title="Checklist" {
+                        @if c.complete { "✓ " } @else { "☐ " } (c.done) "/" (c.total)
+                    }
+                }
             }
             @if !entry.alerts.is_empty() {
                 div.chips {

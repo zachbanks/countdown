@@ -11,6 +11,7 @@ mod checklists;
 mod clock;
 mod color;
 mod entry;
+mod entry_checklist;
 mod fonts;
 mod groups;
 mod layout;
@@ -52,6 +53,7 @@ pub fn routes(app: AppState) -> Router {
         .route("/templates/{id}", post(manage::update))
         .route("/templates/{id}/{action}", post(manage::template_action))
         .merge(checklists::routes())
+        .merge(entry_checklist::routes())
         .route(
             "/settings",
             get(manage::settings).post(manage::save_settings),

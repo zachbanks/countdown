@@ -516,6 +516,14 @@ items, one per line. Blank lines and repeated items are dropped. A
 template has at most 100 items of up to 200 characters each. Deleting a
 template does not change the checklists made from it.
 
+An entry's checklist is at `/entries/{id}/checklist` (the entry page
+shows its count and links there; a card shows "☐ 2/6"). Apply one or
+more checklist templates: their items are copied in, and an item already
+on the list (ignoring case) is skipped. Add items there, tick them (any
+time, not only on the date), or Edit Items to change the list one per
+line: a line that stays the same keeps its tick. Trash keeps the
+checklist; deleting the entry for good removes it.
+
 ### Alert offsets
 
 Offsets are comma-separated: `30m`, `2h`, `1d`, `1w`, `1mo`, `1y`. An
@@ -537,13 +545,16 @@ All endpoints need `Authorization: Bearer <token>`. Errors are
 
 | Method and path | Does |
 |---|---|
-| `GET /api/v1/entries?state=active\|done\|archived\|trashed` | List entries. |
+| `GET /api/v1/entries?state=active\|done\|archived\|trashed` | List entries. Each has `checklist: {total, done, complete, due_date}` or `null`. |
 | `POST /api/v1/entries` | Create from `{"line": "..."}` or `{"title", "date", ...}`. |
 | `GET`, `PATCH`, `DELETE /api/v1/entries/{id}` | Read, edit, move to Trash. |
 | `POST /api/v1/entries/{id}/restore`, `/archive` | Restore or archive. |
 | `GET`, `POST /api/v1/templates`; `GET`, `PATCH`, `DELETE /api/v1/templates/{id}` | Templates. |
 | `POST /api/v1/templates/{id}/default` | Make a template the default. |
 | `GET`, `POST /api/v1/checklists/templates`; `GET`, `PATCH`, `DELETE /api/v1/checklists/templates/{id}` | Checklist templates: `{"name", "items": ["..."]}`. `items` replaces the list. |
+| `GET`, `PUT /api/v1/entries/{id}/checklist` | The current checklist (404 with no items). `PUT {"items": [{"id"?, "text"}]}` replaces it; items sent with an `id` keep their tick. |
+| `POST /api/v1/entries/{id}/checklist/apply` | `{"template_id"}`: copy a checklist template's items in. |
+| `PATCH /api/v1/entries/{id}/checklist/items/{item}` | `{"done": true\|false}` or `{"text"}`. Sets, never toggles. |
 | `POST /api/v1/parse` | Preview `{"line"}` without saving, or calculate `{"start", "end", "in"}` like dcalc. |
 | `GET`, `PATCH /api/v1/settings` | Home zone, alert time, default channels. |
 

@@ -5,7 +5,7 @@
 use crate::model::{Alert, AlertStatus, Channel, Effective, Entry, EntryState, Settings};
 use crate::sender::{Message, SendOutcome};
 use crate::store::{Store, StoreResult};
-use crate::view::{occurrence_end, when_home, when_original};
+use crate::view::{occurrence_end, target_in_home, when_home, when_original};
 use chrono::{DateTime, Duration, Utc};
 use datekit_core::alert::{AlertOffset, fire_time};
 use datekit_core::repeat::Repeat;
@@ -290,6 +290,8 @@ pub fn refresh(
         }
     }
     entry.id = store.save_entry(entry)?;
+    let due = target_in_home(&entry.target(), settings.home_zone);
+    store.set_checklist_due(entry.id, entry.occurrence, due)?;
     sync_alerts(store, entry, &eff, settings, now)
 }
 

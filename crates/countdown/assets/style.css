@@ -447,3 +447,19 @@ input.new-chip { width: 9rem; padding: .22rem .7rem; border-radius: 999px; borde
 .group-list input { padding: .25rem .5rem; font-size: .85rem; }
 .group-list .count { color: var(--muted); font-size: .75rem; white-space: nowrap; }
 .group-list button { padding: .2rem .55rem; font-size: .75rem; }
+
+/* Checklists */
+.card .when .checklist-chip { margin-left: .5rem; white-space: nowrap; }
+.card .when .checklist-chip.complete { color: var(--ok); }
+.checklist-count { font-weight: 600; margin: .4rem 0 .6rem; }
+ul.checklist { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .3rem; }
+ul.checklist .tick { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left;
+  background: transparent; color: inherit; border: 1px solid var(--line); font-weight: 400; }
+ul.checklist .tick .box { width: 1.1rem; height: 1.1rem; border: 1.5px solid var(--muted); border-radius: 4px;
+  display: inline-grid; place-items: center; font-size: .8rem; flex: none; }
+ul.checklist .tick.done .box { background: var(--ok); border-color: var(--ok); color: #fff; }
+ul.checklist .tick.done .text { color: var(--muted); text-decoration: line-through; }
+ul.checklist .tick .from { margin-left: auto; font-size: .75rem; color: var(--muted); }
+.checklist-add { margin-bottom: .6rem; }
+.checklist-add input[type=text], .checklist-add select { flex: 1; width: auto; min-width: 0; }
+.checklist-preview li.done { color: var(--muted); }

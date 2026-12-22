@@ -2,11 +2,15 @@
 //! as the rest of the API.
 
 use super::{ApiError, ApiResult, AppState, Body};
-use crate::app::{ChecklistTemplateInput, ChecklistTemplateView};
+use crate::app::{
+    AppError, ChecklistItemInput, ChecklistItemPatch, ChecklistTemplateInput,
+    ChecklistTemplateView, ChecklistView,
+};
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use axum::routing::get;
+use axum::routing::{get, patch, post};
 use axum::{Json, Router};
+use serde::Deserialize;
 
 pub(super) fn routes() -> Router<AppState> {
     Router::new()
@@ -20,6 +24,12 @@ pub(super) fn routes() -> Router<AppState> {
                 .patch(update_template)
                 .delete(delete_template),
         )
+        .route(
+            "/entries/{id}/checklist",
+            get(get_checklist).put(replace_checklist),
+        )
+        .route("/entries/{id}/checklist/apply", post(apply_template))
+        .route("/entries/{id}/checklist/items/{item}", patch(update_item))
 }
 
 async fn list_templates(State(app): State<AppState>) -> ApiResult<Vec<ChecklistTemplateView>> {
@@ -57,4 +67,52 @@ async fn delete_template(
 ) -> Result<StatusCode, ApiError> {
     app.delete_checklist_template(id)?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// An entry's current checklist; 404 when it has no items.
+async fn get_checklist(
+    State(app): State<AppState>,
+    Path(id): Path<i64>,
+) -> ApiResult<ChecklistView> {
+    let checklist = app.entry_checklist(id)?;
+    if checklist.total == 0 {
+        return Err(AppError::not_found("checklist").into());
+    }
+    Ok(Json(checklist))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReplaceInput {
+    items: Vec<ChecklistItemInput>,
+}
+
+async fn replace_checklist(
+    State(app): State<AppState>,
+    Path(id): Path<i64>,
+    Body(input): Body<ReplaceInput>,
+) -> ApiResult<ChecklistView> {
+    Ok(Json(app.replace_checklist(id, input.items)?))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ApplyInput {
+    template_id: i64,
+}
+
+async fn apply_template(
+    State(app): State<AppState>,
+    Path(id): Path<i64>,
+    Body(input): Body<ApplyInput>,
+) -> ApiResult<ChecklistView> {
+    Ok(Json(app.apply_checklist_template(id, input.template_id)?))
+}
+
+async fn update_item(
+    State(app): State<AppState>,
+    Path((id, item)): Path<(i64, i64)>,
+    Body(patch): Body<ChecklistItemPatch>,
+) -> ApiResult<ChecklistView> {
+    Ok(Json(app.update_checklist_item(id, item, patch)?))
 }
