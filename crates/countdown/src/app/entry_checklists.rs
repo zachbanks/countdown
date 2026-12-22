@@ -4,6 +4,7 @@
 use super::checklists::{check_count, has_item, item_text};
 use super::{App, AppError, AppResult};
 use crate::model::{Checklist, ChecklistItem};
+use crate::store::Store;
 use crate::view::{ChecklistSummary, target_in_home};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
@@ -36,6 +37,8 @@ pub struct ChecklistView {
     pub done: usize,
     pub complete: bool,
     pub items: Vec<ChecklistItemView>,
+    /// The result of the last earlier occurrence that had items.
+    pub last_time: Option<ChecklistSummary>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -60,6 +63,7 @@ impl From<&Checklist> for ChecklistView {
             done: summary.map_or(0, |s| s.done),
             complete: summary.is_some_and(|s| s.complete),
             items: c.items.iter().map(item_view).collect(),
+            last_time: None,
         }
     }
 }
@@ -88,7 +92,8 @@ impl App {
     /// The checklist of the entry's current occurrence; empty (id 0)
     /// when it has none.
     pub fn entry_checklist(&self, entry_id: i64) -> AppResult<ChecklistView> {
-        Ok((&self.current_checklist(entry_id)?).into())
+        let checklist = self.current_checklist(entry_id)?;
+        with_last_time(&self.db(), &checklist)
     }
 
     fn current_checklist(&self, entry_id: i64) -> AppResult<Checklist> {
@@ -204,8 +209,15 @@ impl App {
         let saved = db
             .checklist(entry_id, checklist.occurrence)?
             .expect("just saved");
-        Ok((&saved).into())
+        with_last_time(&db, &saved)
     }
+}
+
+fn with_last_time(db: &Store, c: &Checklist) -> AppResult<ChecklistView> {
+    let mut view = ChecklistView::from(c);
+    let previous = db.previous_checklist(c.entry_id, c.occurrence)?;
+    view.last_time = previous.as_ref().and_then(ChecklistSummary::of);
+    Ok(view)
 }
 
 fn find(c: &Checklist, id: i64) -> AppResult<&ChecklistItem> {

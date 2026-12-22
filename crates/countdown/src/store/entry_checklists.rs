@@ -85,6 +85,63 @@ impl Store {
         Ok(id)
     }
 
+    /// The newest checklist with items from before `occurrence`.
+    pub fn previous_checklist(
+        &self,
+        entry_id: i64,
+        occurrence: u32,
+    ) -> StoreResult<Option<Checklist>> {
+        let before: Option<u32> = self
+            .conn
+            .query_row(
+                "SELECT c.occurrence FROM checklists c
+                 WHERE c.entry_id = ?1 AND c.occurrence < ?2
+                 AND EXISTS (SELECT 1 FROM checklist_items i WHERE i.checklist_id = c.id)
+                 ORDER BY c.occurrence DESC LIMIT 1",
+                params![entry_id, occurrence],
+                |r| r.get(0),
+            )
+            .optional()?;
+        match before {
+            Some(n) => self.checklist(entry_id, n),
+            None => Ok(None),
+        }
+    }
+
+    /// Starts `occurrence`'s checklist as a copy of the previous one's
+    /// items, all unticked. Does nothing if it has one or there is none
+    /// to copy.
+    pub fn carry_checklist(
+        &self,
+        entry_id: i64,
+        occurrence: u32,
+        due_local: NaiveDateTime,
+    ) -> StoreResult<()> {
+        if self.checklist(entry_id, occurrence)?.is_some() {
+            return Ok(());
+        }
+        let Some(previous) = self.previous_checklist(entry_id, occurrence)? else {
+            return Ok(());
+        };
+        let items = previous
+            .items
+            .into_iter()
+            .map(|i| ChecklistItem {
+                id: 0,
+                done_at: None,
+                ..i
+            })
+            .collect();
+        let next = Checklist {
+            id: 0,
+            entry_id,
+            occurrence,
+            due_local,
+            items,
+        };
+        self.save_checklist(&next).map(|_| ())
+    }
+
     /// Moves the due time of an occurrence's checklist, if it has one.
     pub fn set_checklist_due(
         &self,
