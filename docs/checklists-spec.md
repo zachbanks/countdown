@@ -399,7 +399,7 @@ Later extras, in rough order of value:
 
 ## Further Notes
 
-Build order (one PR each, "Part of #2" in each commit body):
+Build order (one PR each, "Part of #30" in each commit body):
 
 1. **Checklist templates.** Migration (template tables), `App`
    operations, API, the Checklists tab with list, new, show, edit and
