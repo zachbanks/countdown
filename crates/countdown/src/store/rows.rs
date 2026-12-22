@@ -54,7 +54,7 @@ fn parse_repeat(text: &str) -> StoreResult<Option<Repeat>> {
     )
 }
 
-fn parse_local(text: &str) -> StoreResult<NaiveDateTime> {
+pub fn parse_local(text: &str) -> StoreResult<NaiveDateTime> {
     corrupt(NaiveDateTime::parse_from_str(text, LOCAL_FORMAT))
 }
 

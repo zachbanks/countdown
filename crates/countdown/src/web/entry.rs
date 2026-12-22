@@ -7,7 +7,7 @@ use super::layout::{
     offsets_help, page, repeat_field, text_field, title_case, when,
 };
 use super::{AppState, WebResult, rerender};
-use crate::app::{App, AppResult, EntryInput, TemplateView};
+use crate::app::{App, AppResult, ChecklistView, EntryInput, TemplateView};
 use crate::model::EntryState;
 use crate::view::EntryView;
 use axum::extract::{Form, Path, State};
@@ -90,7 +90,7 @@ impl EntryForm {
 
 /// The entry page.
 pub async fn show(State(app): State<AppState>, Path(id): Path<i64>) -> WebResult {
-    Ok(entry_page(&app.entry(id)?))
+    Ok(entry_page(&app.entry(id)?, &app.entry_checklist(id)?))
 }
 
 /// The edit page: the entry's form, filled from it.
@@ -172,7 +172,7 @@ impl Choices {
     }
 }
 
-fn entry_page(entry: &EntryView) -> Markup {
+fn entry_page(entry: &EntryView, checklist: &ChecklistView) -> Markup {
     page(
         &entry.title,
         "/",
@@ -183,6 +183,7 @@ fn entry_page(entry: &EntryView) -> Markup {
                     (actions(entry))
                 }
                 section.panel { (super::reminders::table(entry)) }
+                section.panel.checklist-panel { (super::entry_checklist::panel(entry, checklist)) }
             }
         },
     )

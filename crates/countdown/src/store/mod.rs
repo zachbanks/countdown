@@ -11,6 +11,7 @@ use rows::{RawAlert, RawEntry, RawTemplate, corrupt, local_text, opt_ts, stored_
 use rusqlite::{Connection, OptionalExtension, params};
 
 mod checklists;
+mod entry_checklists;
 mod groups;
 mod migrations;
 mod notify;

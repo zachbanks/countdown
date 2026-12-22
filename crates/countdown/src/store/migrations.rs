@@ -103,4 +103,24 @@ CREATE TABLE checklist_template_items (
 CREATE INDEX checklist_template_items_by_template
     ON checklist_template_items(template_id, position);
 "#,
+    // Checklists: the items for one occurrence of one entry.
+    r#"
+CREATE TABLE checklists (
+    id         INTEGER PRIMARY KEY,
+    entry_id   INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+    occurrence INTEGER NOT NULL,
+    due_local  TEXT NOT NULL,
+    UNIQUE (entry_id, occurrence)
+);
+CREATE TABLE checklist_items (
+    id           INTEGER PRIMARY KEY,
+    checklist_id INTEGER NOT NULL REFERENCES checklists(id) ON DELETE CASCADE,
+    position     INTEGER NOT NULL,
+    text         TEXT NOT NULL,
+    done_at      TEXT,
+    template_id  INTEGER REFERENCES checklist_templates(id) ON DELETE SET NULL
+);
+CREATE INDEX checklist_items_by_checklist ON checklist_items(checklist_id, position);
+CREATE INDEX checklists_by_due ON checklists(due_local);
+"#,
 ];

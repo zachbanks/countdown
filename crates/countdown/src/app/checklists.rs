@@ -138,33 +138,47 @@ fn checklist_name(text: &str) -> AppResult<String> {
 }
 
 /// Items as typed: trimmed, blank lines and repeats (ignoring case)
-/// dropped, each at most [`MAX_ITEM`] characters and at most
-/// [`MAX_ITEMS`] of them.
+/// dropped, each a valid [`item_text`] and at most [`MAX_ITEMS`] of them.
 pub(super) fn clean_items(lines: &[String]) -> AppResult<Vec<String>> {
     let mut items: Vec<String> = Vec::new();
     for line in lines {
-        let text = line.trim();
-        if text.is_empty()
-            || items
-                .iter()
-                .any(|i| i.to_lowercase() == text.to_lowercase())
-        {
+        if line.trim().is_empty() || has_item(items.iter(), line) {
             continue;
         }
-        if text.contains(['\n', '\r']) {
-            return Err(AppError::invalid("a checklist item is one line"));
-        }
-        if text.chars().count() > MAX_ITEM {
-            return Err(AppError::invalid(format!(
-                "a checklist item can have at most {MAX_ITEM} characters"
-            )));
-        }
-        items.push(text.to_string());
+        items.push(item_text(line)?);
     }
-    if items.len() > MAX_ITEMS {
+    check_count(items.len())?;
+    Ok(items)
+}
+
+/// One item's text: trimmed, one line, 1 to [`MAX_ITEM`] characters.
+pub(super) fn item_text(text: &str) -> AppResult<String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(AppError::invalid("a checklist item needs text"));
+    }
+    if text.contains(['\n', '\r']) {
+        return Err(AppError::invalid("a checklist item is one line"));
+    }
+    if text.chars().count() > MAX_ITEM {
+        return Err(AppError::invalid(format!(
+            "a checklist item can have at most {MAX_ITEM} characters"
+        )));
+    }
+    Ok(text.to_string())
+}
+
+/// True when `text` is among `items`, ignoring case and outer spaces.
+pub(super) fn has_item<'a>(mut items: impl Iterator<Item = &'a String>, text: &str) -> bool {
+    let text = text.trim().to_lowercase();
+    items.any(|i| i.to_lowercase() == text)
+}
+
+pub(super) fn check_count(n: usize) -> AppResult<()> {
+    if n > MAX_ITEMS {
         return Err(AppError::invalid(format!(
             "a checklist can have at most {MAX_ITEMS} items"
         )));
     }
-    Ok(items)
+    Ok(())
 }

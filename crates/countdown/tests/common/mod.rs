@@ -286,7 +286,12 @@ fn build_app(path: &std::path::Path, clock: Arc<FakeClock>, senders: Senders) ->
 
 /// The tables added after version 5 (the last schema before
 /// checklists), newest first.
-const AFTER_V5: [&str; 2] = ["checklist_template_items", "checklist_templates"];
+const AFTER_V5: [&str; 4] = [
+    "checklist_items",
+    "checklists",
+    "checklist_template_items",
+    "checklist_templates",
+];
 
 /// Turns the database back into a version 5 one: no checklist tables.
 /// Older downgrades start here.

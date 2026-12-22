@@ -5,6 +5,7 @@ mod appearance;
 mod calendar;
 mod channel_status;
 mod checklists;
+mod entry_checklists;
 mod error;
 mod groups;
 mod input;
@@ -16,6 +17,9 @@ mod types;
 pub use appearance::{DEFAULT_FONT, SYSTEM_THEME};
 pub use channel_status::ChannelStatus;
 pub use checklists::{ChecklistTemplateInput, ChecklistTemplateView};
+pub use entry_checklists::{
+    ChecklistItemInput, ChecklistItemPatch, ChecklistItemView, ChecklistView,
+};
 pub use error::{AppError, AppResult};
 pub use notify::{NotifyInput, NotifyView, SecretChange, Source};
 pub use order::CardSort;
@@ -29,7 +33,7 @@ use crate::model::{Entry, EntryState, Priority, Settings, Template};
 use crate::schedule::{advance_occurrence, effective, plan, refresh, refresh_all};
 use crate::sender::{NotifyConfig, Senders};
 use crate::store::Store;
-use crate::view::{AlertView, EntryView, TargetView, countdown};
+use crate::view::{AlertView, ChecklistSummary, EntryView, TargetView, countdown};
 use chrono::{DateTime, NaiveDateTime, NaiveTime, Utc};
 use datekit_core::calc::{CalcRequest, ClockStyle, calculate};
 use datekit_core::date_expr::ParseContext;
@@ -250,14 +254,17 @@ impl App {
     fn view(&self, db: &Store, entry: &Entry, settings: &Settings) -> AppResult<EntryView> {
         let eff = effective(db, entry, settings)?;
         let alerts = db.alerts_for(entry.id)?;
-        Ok(EntryView::new(
+        let mut view = EntryView::new(
             entry,
             &eff,
             &alerts,
             settings,
             &self.config.public_url,
             self.now(),
-        ))
+        );
+        let checklist = db.checklist(entry.id, entry.occurrence)?;
+        view.checklist = checklist.as_ref().and_then(ChecklistSummary::of);
+        Ok(view)
     }
 
     /// Every group name in use outside the trash, A to Z.
