@@ -530,6 +530,14 @@ one's items, all unticked; the old one stays as history and the pages
 show "Last time: 5 of 6 done". A one-time entry that is done keeps its
 checklist.
 
+On the date, Countdowns shows a Today banner with each checklist due
+today (home-zone date) and its count; it links to the checklist and
+updates with the cards. A timed repeat stays in the banner for the
+rest of its day after it rolls. The Checklists tab lists Due Today and
+Coming Up (the next 7 days). An alert for an occurrence with a
+checklist ends with "Checklist: 2 of 6 done" (or "Checklist done"), and
+while items are open it opens the checklist page.
+
 ### Alert offsets
 
 Offsets are comma-separated: `30m`, `2h`, `1d`, `1w`, `1mo`, `1y`. An
@@ -559,6 +567,7 @@ All endpoints need `Authorization: Bearer <token>`. Errors are
 | `POST /api/v1/templates/{id}/default` | Make a template the default. |
 | `GET`, `POST /api/v1/checklists/templates`; `GET`, `PATCH`, `DELETE /api/v1/checklists/templates/{id}` | Checklist templates: `{"name", "items": ["..."]}`. `items` replaces the list. |
 | `GET`, `PUT /api/v1/entries/{id}/checklist` | The current checklist (404 with no items). `PUT {"items": [{"id"?, "text"}]}` replaces it; items sent with an `id` keep their tick. |
+| `GET /api/v1/checklists/due?date=&days=` | Checklists due from `date` (YYYY-MM-DD, default today) for `days` days (1 to 31, default 1): each checklist with `title`, `web_url` and its pending `alerts`. |
 | `POST /api/v1/entries/{id}/checklist/apply` | `{"template_id"}`: copy a checklist template's items in. |
 | `PATCH /api/v1/entries/{id}/checklist/items/{item}` | `{"done": true\|false}` or `{"text"}`. Sets, never toggles. |
 | `POST /api/v1/parse` | Preview `{"line"}` without saving, or calculate `{"start", "end", "in"}` like dcalc. |

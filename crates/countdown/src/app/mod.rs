@@ -5,6 +5,7 @@ mod appearance;
 mod calendar;
 mod channel_status;
 mod checklists;
+mod checklists_due;
 mod entry_checklists;
 mod error;
 mod groups;
@@ -17,6 +18,7 @@ mod types;
 pub use appearance::{DEFAULT_FONT, SYSTEM_THEME};
 pub use channel_status::ChannelStatus;
 pub use checklists::{ChecklistTemplateInput, ChecklistTemplateView};
+pub use checklists_due::DueChecklist;
 pub use entry_checklists::{
     ChecklistItemInput, ChecklistItemPatch, ChecklistItemView, ChecklistView,
 };

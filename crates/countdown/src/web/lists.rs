@@ -5,9 +5,10 @@ use super::cards::{
     card, cards, grouped_cards, guide, preview as preview_line, preview_hint,
     quick_add as quick_add_form,
 };
+use super::due::today_banner;
 use super::layout::{error_line, page, title_case};
 use super::{AppState, WebError, WebResult, rerender};
-use crate::app::{App, AppResult, CardSort, EntryInput};
+use crate::app::{App, AppResult, CardSort, DueChecklist, EntryInput};
 use crate::model::EntryState;
 use crate::view::EntryView;
 use axum::Json;
@@ -40,6 +41,8 @@ struct Lists {
     sort: CardSort,
     /// The clock banner, for the full page.
     clock: Markup,
+    /// Checklists due today, for the Today banner.
+    due: Vec<DueChecklist>,
 }
 
 impl Lists {
@@ -53,6 +56,7 @@ impl Lists {
             active,
             done: app.entries(EntryState::Done)?,
             sort: app.card_sort()?,
+            due: app.checklists_due(None, None)?,
         })
     }
 
@@ -104,7 +108,8 @@ pub async fn countdowns(State(app): State<AppState>, Query(q): Query<ListQuery>)
 
 /// Just the cards, for the periodic htmx refresh.
 pub async fn card_lists(State(app): State<AppState>) -> WebResult {
-    Ok(Lists::load(&app)?.markup())
+    let lists = Lists::load(&app)?;
+    Ok(html! { (lists.markup()) (today_banner(&lists.due, true)) })
 }
 
 fn countdowns_page(
@@ -118,6 +123,7 @@ fn countdowns_page(
         "/",
         html! {
             (lists.clock)
+            (today_banner(&lists.due, false))
             div.board {
                 aside.side {
                     h2.section-label { "New Countdown" kbd.hint-key { "N" } }

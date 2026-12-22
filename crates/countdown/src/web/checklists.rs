@@ -1,5 +1,6 @@
 //! The Checklists tab: checklist templates, each with its own page.
 
+use super::due::due_list;
 use super::layout::{error_line, page, text_field};
 use super::{AppState, WebResult, rerender};
 use crate::app::{AppResult, ChecklistTemplateInput, ChecklistTemplateView};
@@ -60,6 +61,9 @@ fn template_path(id: i64) -> String {
 /// The Checklists tab.
 pub async fn index(State(app): State<AppState>) -> WebResult {
     let templates = app.checklist_templates()?;
+    let today = app.checklists_due(None, None)?;
+    let tomorrow = app.today()?.succ_opt();
+    let coming = app.checklists_due(tomorrow, Some(7))?;
     Ok(page(
         "Checklists",
         "/checklists",
@@ -71,6 +75,18 @@ pub async fn index(State(app): State<AppState>) -> WebResult {
             p.help {
                 "A checklist template is a list you reuse. Apply it to a countdown, "
                 "and that date gets its own copy of the items."
+            }
+            section.panel {
+                h2 { "Due Today" }
+                @if today.is_empty() { p.empty { "Nothing due today." } } @else { (due_list(&today)) }
+            }
+            section.panel {
+                h2 { "Coming Up" }
+                @if coming.is_empty() {
+                    p.empty { "No checklists in the next 7 days." }
+                } @else {
+                    (due_list(&coming))
+                }
             }
             section.panel {
                 h2 { "Checklist Templates" }

@@ -4,12 +4,14 @@
 use super::{ApiError, ApiResult, AppState, Body};
 use crate::app::{
     AppError, ChecklistItemInput, ChecklistItemPatch, ChecklistTemplateInput,
-    ChecklistTemplateView, ChecklistView,
+    ChecklistTemplateView, ChecklistView, DueChecklist,
 };
+use axum::extract::Query;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
+use chrono::NaiveDate;
 use serde::Deserialize;
 
 pub(super) fn routes() -> Router<AppState> {
@@ -28,6 +30,7 @@ pub(super) fn routes() -> Router<AppState> {
             "/entries/{id}/checklist",
             get(get_checklist).put(replace_checklist),
         )
+        .route("/checklists/due", get(due))
         .route("/entries/{id}/checklist/apply", post(apply_template))
         .route("/entries/{id}/checklist/items/{item}", patch(update_item))
 }
@@ -115,4 +118,24 @@ async fn update_item(
     Body(patch): Body<ChecklistItemPatch>,
 ) -> ApiResult<ChecklistView> {
     Ok(Json(app.update_checklist_item(id, item, patch)?))
+}
+
+#[derive(Deserialize)]
+struct DueQuery {
+    /// YYYY-MM-DD; default today in the home zone.
+    date: Option<String>,
+    days: Option<u32>,
+}
+
+/// Checklists due from `date` for `days` days.
+async fn due(
+    State(app): State<AppState>,
+    Query(q): Query<DueQuery>,
+) -> ApiResult<Vec<DueChecklist>> {
+    let date = q
+        .date
+        .map(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d"))
+        .transpose()
+        .map_err(|_| AppError::invalid("date must be YYYY-MM-DD"))?;
+    Ok(Json(app.checklists_due(date, q.days)?))
 }
