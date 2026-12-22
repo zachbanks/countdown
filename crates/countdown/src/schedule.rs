@@ -282,6 +282,7 @@ pub fn refresh(
     now: DateTime<Utc>,
 ) -> StoreResult<()> {
     let eff = effective(store, entry, settings)?;
+    let occurrence = entry.occurrence;
     if entry.state == EntryState::Active {
         if let Some(repeat) = eff.repeat {
             advance_occurrence(entry, repeat, settings, now);
@@ -291,7 +292,11 @@ pub fn refresh(
     }
     entry.id = store.save_entry(entry)?;
     let due = target_in_home(&entry.target(), settings.home_zone);
-    store.set_checklist_due(entry.id, entry.occurrence, due)?;
+    if entry.occurrence == occurrence {
+        store.set_checklist_due(entry.id, entry.occurrence, due)?;
+    } else {
+        store.carry_checklist(entry.id, entry.occurrence, due)?;
+    }
     sync_alerts(store, entry, &eff, settings, now)
 }
 

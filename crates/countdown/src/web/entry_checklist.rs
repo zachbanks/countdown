@@ -45,6 +45,7 @@ fn checklist_page(app: &App, id: i64, error: Option<&str>) -> AppResult<Markup> 
                 div.when { (entry.title) " · " (when(&entry.target)) }
                 (error_line(error))
                 p.checklist-count { (count_text(&list)) }
+                (last_time(&list))
                 ul.checklist {
                     @for item in &list.items {
                         li {
@@ -90,6 +91,15 @@ fn count_text(list: &ChecklistView) -> String {
     }
 }
 
+/// "Last time: 5 of 6 done", from the last earlier occurrence.
+fn last_time(list: &ChecklistView) -> Markup {
+    html! {
+        @if let Some(last) = &list.last_time {
+            p.help { "Last time: " (last.done) " of " (last.total) " done" }
+        }
+    }
+}
+
 /// The Checklist panel on the entry page: count, first items, link.
 pub fn panel(entry: &EntryView, list: &ChecklistView) -> Markup {
     let href = path(entry.id);
@@ -100,6 +110,7 @@ pub fn panel(entry: &EntryView, list: &ChecklistView) -> Markup {
             a.button.plain href=(href) { "Add a Checklist" }
         } @else {
             p.checklist-count { (count_text(list)) }
+            (last_time(list))
             ul.checklist-preview {
                 @for item in list.items.iter().take(5) {
                     li.done[item.done] { @if item.done { "✓ " } (item.text) }

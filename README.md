@@ -524,6 +524,12 @@ time, not only on the date), or Edit Items to change the list one per
 line: a line that stays the same keeps its tick. Trash keeps the
 checklist; deleting the entry for good removes it.
 
+On a repeating entry each occurrence has its own checklist. When the
+entry moves to its next date, the new checklist starts with the last
+one's items, all unticked; the old one stays as history and the pages
+show "Last time: 5 of 6 done". A one-time entry that is done keeps its
+checklist.
+
 ### Alert offsets
 
 Offsets are comma-separated: `30m`, `2h`, `1d`, `1w`, `1mo`, `1y`. An
