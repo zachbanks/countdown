@@ -10,6 +10,7 @@ mod cards;
 mod checklists;
 mod clock;
 mod color;
+mod due;
 mod entry;
 mod entry_checklist;
 mod fonts;

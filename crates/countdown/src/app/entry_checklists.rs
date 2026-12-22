@@ -213,7 +213,7 @@ impl App {
     }
 }
 
-fn with_last_time(db: &Store, c: &Checklist) -> AppResult<ChecklistView> {
+pub(super) fn with_last_time(db: &Store, c: &Checklist) -> AppResult<ChecklistView> {
     let mut view = ChecklistView::from(c);
     let previous = db.previous_checklist(c.entry_id, c.occurrence)?;
     view.last_time = previous.as_ref().and_then(ChecklistSummary::of);

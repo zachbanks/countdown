@@ -83,7 +83,7 @@ fn checklist_page(app: &App, id: i64, error: Option<&str>) -> AppResult<Markup> 
 }
 
 /// "2 of 6 done", "All 6 done", or "No items yet."
-fn count_text(list: &ChecklistView) -> String {
+pub fn count_text(list: &ChecklistView) -> String {
     match (list.total, list.complete) {
         (0, _) => "No items yet.".into(),
         (n, true) => format!("✓ All {n} done"),

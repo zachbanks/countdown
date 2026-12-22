@@ -5,7 +5,7 @@
 use crate::model::{Alert, AlertStatus, Channel, Effective, Entry, EntryState, Settings};
 use crate::sender::{Message, SendOutcome};
 use crate::store::{Store, StoreResult};
-use crate::view::{occurrence_end, target_in_home, when_home, when_original};
+use crate::view::{ChecklistSummary, occurrence_end, target_in_home, when_home, when_original};
 use chrono::{DateTime, Duration, Utc};
 use datekit_core::alert::{AlertOffset, fire_time};
 use datekit_core::repeat::Repeat;
@@ -194,6 +194,20 @@ pub fn message(
         open_url: format!("{public_url}/entries/{}", entry.id),
         extra_url: entry.urls.first().cloned(),
         high_priority: effective.priority.is_high_for(alert.offset),
+    }
+}
+
+/// Ends the message with the checklist's count. With open items, the
+/// push opens the checklist page instead of the entry.
+pub fn add_checklist(message: &mut Message, checklist: Option<&ChecklistSummary>) {
+    let Some(c) = checklist else { return };
+    if c.complete {
+        message.body.push_str("\nChecklist done");
+    } else {
+        message
+            .body
+            .push_str(&format!("\nChecklist: {} of {} done", c.done, c.total));
+        message.open_url.push_str("/checklist");
     }
 }
 

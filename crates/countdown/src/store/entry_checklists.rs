@@ -142,6 +142,29 @@ impl Store {
         self.save_checklist(&next).map(|_| ())
     }
 
+    /// Every checklist due in `[from, to)` (home-zone wall-clock), by
+    /// due time.
+    pub fn checklists_due(
+        &self,
+        from: NaiveDateTime,
+        to: NaiveDateTime,
+    ) -> StoreResult<Vec<Checklist>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT entry_id, occurrence FROM checklists
+             WHERE due_local >= ?1 AND due_local < ?2 ORDER BY due_local, entry_id",
+        )?;
+        let keys = stmt
+            .query_map(params![local_text(from), local_text(to)], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })?
+            .collect::<rusqlite::Result<Vec<(i64, u32)>>>()?;
+        let mut found = Vec::new();
+        for (entry_id, occurrence) in keys {
+            found.extend(self.checklist(entry_id, occurrence)?);
+        }
+        Ok(found)
+    }
+
     /// Moves the due time of an occurrence's checklist, if it has one.
     pub fn set_checklist_due(
         &self,

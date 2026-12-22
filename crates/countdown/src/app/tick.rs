@@ -4,6 +4,7 @@ use super::{App, AppResult};
 use crate::model::{Alert, AlertStatus};
 use crate::schedule::{self, Due, TRASH_KEEP, classify, effective, record_outcome, refresh_all};
 use crate::sender::SendOutcome;
+use crate::view::ChecklistSummary;
 use chrono::{DateTime, Utc};
 
 impl App {
@@ -36,20 +37,24 @@ impl App {
 
     /// Sends one due alert (or marks it missed) and records the outcome.
     async fn deliver(&self, mut alert: Alert, now: DateTime<Utc>) -> AppResult<()> {
-        let (entry, eff, settings) = {
+        let (entry, eff, settings, checklist) = {
             let db = self.db();
             let Some(entry) = db.entry(alert.entry_id)? else {
                 return Ok(());
             };
             let settings = db.settings()?;
-            (entry.clone(), effective(&db, &entry, &settings)?, settings)
+            let checklist = db.checklist(entry.id, alert.occurrence)?;
+            let checklist = checklist.as_ref().and_then(ChecklistSummary::of);
+            let eff = effective(&db, &entry, &settings)?;
+            (entry, eff, settings, checklist)
         };
         match classify(&alert, now) {
             Due::Missed => alert.status = AlertStatus::Missed,
             Due::Send { late } => {
                 alert.late = late;
-                let message =
+                let mut message =
                     schedule::message(&entry, &eff, &alert, &settings, &self.config.public_url);
+                schedule::add_checklist(&mut message, checklist.as_ref());
                 let outcome = match self.sender(alert.channel) {
                     Some(sender) => {
                         let outcome = sender.send(&message).await;
