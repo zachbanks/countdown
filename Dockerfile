@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     && cp target/release/countdown /usr/local/bin/countdown
 
 FROM debian:bookworm-slim
-LABEL org.opencontainers.image.source="https://github.com/zachbanks/datekit" \
+LABEL org.opencontainers.image.source="https://github.com/zachbanks/countdown" \
       org.opencontainers.image.description="countdown: self-hosted countdowns with lead-time alerts" \
       org.opencontainers.image.licenses="MIT"
 

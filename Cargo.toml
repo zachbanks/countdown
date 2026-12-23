@@ -6,7 +6,7 @@ members = ["crates/core", "crates/dcalc", "crates/countdown"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/zachbanks/datekit"
+repository = "https://github.com/zachbanks/countdown"
 
 [workspace.dependencies]
 datekit-core = { path = "crates/core" }

@@ -1,13 +1,13 @@
 <img src="crates/countdown/assets/icon.svg" alt="" width="96" height="96" align="right">
 
-# datekit
+# countdown
 
 Date tools that share one date-expression parser:
 
+- `countdown` (`crates/countdown`): a self-hosted web app that tracks
+  dates, sends alerts before them and keeps checklists for them.
 - `dcalc` (`crates/dcalc`): a CLI that reports the time between two dates.
 - `datekit-core` (`crates/core`): the shared parser and duration library.
-
-The rest of this file documents `dcalc`.
 
 ## dcalc
 
