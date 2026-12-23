@@ -1,6 +1,6 @@
 //! The Checklists tab: checklist templates, each with its own page.
 
-use super::due::due_list;
+use super::checklist_card::{card, due_card, template_lines, template_tile};
 use super::layout::{error_line, page, text_field};
 use super::{AppState, WebResult, rerender};
 use crate::app::{AppResult, ChecklistTemplateInput, ChecklistTemplateView};
@@ -76,61 +76,41 @@ pub async fn index(State(app): State<AppState>) -> WebResult {
                 "A checklist template is a list you reuse. Apply it to a countdown, "
                 "and that date gets its own copy of the items."
             }
-            section.panel {
-                h2 { "Due Today" }
-                @if today.is_empty() { p.empty { "Nothing due today." } } @else { (due_list(&today)) }
+            div.due-cards {
+                (due_card("Due Today", &today, "Nothing due today.", false))
+                (due_card("Coming Up", &coming, "No checklists in the next 7 days.", true))
             }
-            section.panel {
-                h2 { "Coming Up" }
-                @if coming.is_empty() {
-                    p.empty { "No checklists in the next 7 days." }
-                } @else {
-                    (due_list(&coming))
-                }
-            }
-            section.panel {
-                h2 { "Checklist Templates" }
-                @if templates.is_empty() {
-                    p.empty { "No checklist templates yet." }
-                } @else {
-                    ul.checklist-templates {
-                        @for t in &templates {
-                            li {
-                                a href=(template_path(t.id)) { (t.name) }
-                                " " span.help { (item_count(t.items.len())) }
-                            }
-                        }
-                    }
+            h2.section-label { "Checklist Templates" }
+            @if templates.is_empty() {
+                p.empty { "No checklist templates yet." }
+            } @else {
+                div.template-tiles {
+                    @for t in &templates { (template_tile(t, &template_path(t.id))) }
                 }
             }
         },
     ))
 }
 
-fn item_count(n: usize) -> String {
-    if n == 1 {
-        "1 item".into()
-    } else {
-        format!("{n} items")
-    }
-}
-
 /// One checklist template's page.
 pub async fn show_template(State(app): State<AppState>, Path(id): Path<i64>) -> WebResult {
     let t = app.checklist_template(id)?;
     let base = template_path(id);
+    let revised = t.updated_at.with_timezone(&app.home_zone()?);
     Ok(page(
         &t.name,
         "/checklists",
         html! {
-            section.panel.edit-page {
+            div.checklist-page {
                 a.back href="/checklists" { "← Checklists" }
-                h1.entry-title { (t.name) }
-                @if t.items.is_empty() {
-                    p.empty { "No items yet." }
-                } @else {
-                    ul.checklist-preview { @for item in &t.items { li { (item) } } }
-                }
+                (card("Checklist Template", &t.name, html! {
+                    @if t.items.is_empty() {
+                        p.card-more { "No items yet." }
+                    } @else {
+                        (template_lines(&t))
+                    }
+                    p.card-rev { "Rev. " (revised.format("%-d %b %Y")) }
+                }))
                 div.row.actions {
                     a.button href={ (base) "/edit" } { "Edit" }
                     form method="post" action={ (base) "/delete" }
@@ -226,8 +206,9 @@ fn form_page(
                     (text_field("Name", "name", &form.name, "Travel"))
                     label { "Items (One per Line)"
                         textarea name="items" rows="10"
-                            placeholder="Passport\nPhone charger" { (form.items) }
+                            placeholder="Passport\nPhone: Charged" { (form.items) }
                     }
+                    p.help { "\"Phone: Charged\" prints as PHONE ..... CHARGED. Other items print CHECK." }
                     div.row.form-buttons {
                         button type="submit" { "Save" kbd { "⌘↵" } }
                         a.button.plain href=(back) { "Cancel" }

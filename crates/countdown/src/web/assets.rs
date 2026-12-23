@@ -7,7 +7,10 @@ use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use std::sync::LazyLock;
 
-const STYLE: &str = include_str!("../../assets/style.css");
+const STYLE: &str = concat!(
+    include_str!("../../assets/style.css"),
+    include_str!("../../assets/checklist.css"),
+);
 /// Built from `web/src` (TypeScript) by `npm run build`; never edited by hand.
 const APP_JS: &str = include_str!("../../assets/app.js");
 const HTMX_JS: &str = include_str!("../../assets/htmx.min.js");
