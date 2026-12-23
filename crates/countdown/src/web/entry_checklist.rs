@@ -1,9 +1,12 @@
 //! An entry's checklist page (`/entries/{id}/checklist`), its edit page,
 //! and the Checklist panel on the entry page.
 
+use super::checklist_card::{card, item_preview, item_sections, stamp};
 use super::layout::{error_line, page, when};
 use super::{AppState, WebError, WebResult, rerender};
-use crate::app::{App, AppResult, ChecklistItemInput, ChecklistItemPatch, ChecklistView};
+use crate::app::{
+    App, AppResult, ChecklistItemInput, ChecklistItemPatch, ChecklistTemplateView, ChecklistView,
+};
 use crate::view::EntryView;
 use axum::Router;
 use axum::extract::{Form, Path, State};
@@ -39,47 +42,48 @@ fn checklist_page(app: &App, id: i64, error: Option<&str>) -> AppResult<Markup> 
         &format!("Checklist · {}", entry.title),
         "/",
         html! {
-            section.panel.edit-page.checklist-page {
+            div.checklist-page {
                 a.back href={ "/entries/" (id) } { "← " (entry.title) }
-                h1.entry-title { "Checklist" }
-                div.when { (entry.title) " · " (when(&entry.target)) }
                 (error_line(error))
-                p.checklist-count { (count_text(&list)) }
-                (last_time(&list))
-                ul.checklist {
-                    @for item in &list.items {
-                        li {
-                            form method="post" action={ (path(id)) "/items/" (item.id) } {
-                                input type="hidden" name="done" value=(if item.done { "0" } else { "1" });
-                                button.tick.done[item.done] type="submit" aria-pressed=(item.done) {
-                                    span.box aria-hidden="true" { @if item.done { "✓" } }
-                                    span.text { (item.text) }
-                                    @if let Some(t) = &item.template { span.from { "from " (t) } }
-                                }
-                            }
-                        }
+                (card("Checklist", &entry.title, html! {
+                    dl.card-meta {
+                        div { dt { "Date" } dd { (when(&entry.target)) } }
+                        div { dt { "Status" } dd { (count_text(&list)) } }
                     }
-                }
-                form.row.checklist-add method="post" action={ (path(id)) "/items" } {
-                    input type="text" name="text" placeholder="Add an item" aria-label="New Item"
-                        autocomplete="off" required;
-                    button type="submit" { "Add" }
-                }
-                @if templates.is_empty() {
-                    p.help { a href="/checklists/templates/new" { "Make a checklist template" }
-                        " to reuse a list." }
-                } @else {
-                    form.row.checklist-add method="post" action={ (path(id)) "/apply" } {
-                        select name="template_id" aria-label="Checklist Template" {
-                            @for t in &templates { option value=(t.id) { (t.name) } }
-                        }
-                        button.plain type="submit" { "Apply Checklist Template" }
-                    }
-                }
-                div.row.actions { a.button.plain href={ (path(id)) "/edit" } { "Edit Items" } }
+                    (item_sections(&list.items, &format!("{}/items", path(id))))
+                    @if list.complete { (stamp()) }
+                    (last_time(&list))
+                }))
+                (tools(id, &templates))
             }
         },
     ))
+}
+
+/// The controls under the card: add an item, apply a template, edit.
+fn tools(id: i64, templates: &[ChecklistTemplateView]) -> Markup {
+    html! {
+        section.panel.card-tools {
+            form.row.checklist-add method="post" action={ (path(id)) "/items" } {
+                input type="text" name="text" placeholder="Add an item" aria-label="New Item"
+                    autocomplete="off" required;
+                button type="submit" { "Add" }
+            }
+            @if templates.is_empty() {
+                p.help { a href="/checklists/templates/new" { "Make a checklist template" }
+                    " to reuse a list." }
+            } @else {
+                form.row.checklist-add method="post" action={ (path(id)) "/apply" } {
+                    select name="template_id" aria-label="Checklist Template" {
+                        @for t in templates { option value=(t.id) { (t.name) } }
+                    }
+                    button.plain type="submit" { "Apply Checklist Template" }
+                }
+            }
+            p.help { "Tip: \"Doors: Locked\" prints as DOORS ..... LOCKED." }
+            a.button.plain href={ (path(id)) "/edit" } { "Edit Items" }
+        }
+    }
 }
 
 /// "2 of 6 done", "All 6 done", or "No items yet."
@@ -111,12 +115,7 @@ pub fn panel(entry: &EntryView, list: &ChecklistView) -> Markup {
         } @else {
             p.checklist-count { (count_text(list)) }
             (last_time(list))
-            ul.checklist-preview {
-                @for item in list.items.iter().take(5) {
-                    li.done[item.done] { @if item.done { "✓ " } (item.text) }
-                }
-                @if list.total > 5 { li.help { "and " (list.total - 5) " more" } }
-            }
+            div.check-card.preview-card { (item_preview(&list.items)) }
             a.button.plain href=(href) { "Open Checklist" }
         }
     }

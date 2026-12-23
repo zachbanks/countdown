@@ -7,6 +7,7 @@ mod assets;
 mod calc;
 mod calendar;
 mod cards;
+mod checklist_card;
 mod checklists;
 mod clock;
 mod color;

@@ -1,6 +1,6 @@
 # countdown on the homelab: tailnet-only at
 # https://countdown.anteater-loggerhead.ts.net. No host port.
-# Source: github.com/zachbanks/datekit (deploy/homelab/README.md).
+# Source: github.com/zachbanks/countdown (deploy/homelab/README.md).
 #
 # Secrets come from .env next to this file (never committed). The app gets
 # an explicit allowlist below, never the whole .env, so TS_AUTHKEY stays

@@ -1,13 +1,13 @@
 <img src="crates/countdown/assets/icon.svg" alt="" width="96" height="96" align="right">
 
-# datekit
+# countdown
 
 Date tools that share one date-expression parser:
 
+- `countdown` (`crates/countdown`): a self-hosted web app that tracks
+  dates, sends alerts before them and keeps checklists for them.
 - `dcalc` (`crates/dcalc`): a CLI that reports the time between two dates.
 - `datekit-core` (`crates/core`): the shared parser and duration library.
-
-The rest of this file documents `dcalc`.
 
 ## dcalc
 
@@ -523,6 +523,13 @@ on the list (ignoring case) is skipped. Add items there, tick them (any
 time, not only on the date), or Edit Items to change the list one per
 line: a line that stays the same keeps its tick. Trash keeps the
 checklist; deleting the entry for good removes it.
+
+Checklists are drawn as an old aircraft checklist card: a black bar per
+checklist template, numbered lines, and a grease-pencil tick per done
+item. Write an item as "Doors: Locked" and it prints as challenge and
+response (`DOORS ..... LOCKED`); any other item's response is `CHECK`.
+The text itself is stored as typed. The card's CSS is
+`crates/countdown/assets/checklist.css`.
 
 On a repeating entry each occurrence has its own checklist. When the
 entry moves to its next date, the new checklist starts with the last

@@ -1,5 +1,4 @@
-//! Checklists due on the date: the Today banner on Countdowns and the
-//! Due Today and Coming Up lists on the Checklists tab.
+//! Checklists due on the date: the Today banner on Countdowns.
 
 use super::entry_checklist::count_text;
 use crate::app::DueChecklist;
@@ -19,7 +18,7 @@ pub fn today_banner(due: &[DueChecklist], oob: bool) -> Markup {
 }
 
 /// One line per due checklist: title and count, linked to its page.
-pub fn due_list(due: &[DueChecklist]) -> Markup {
+fn due_list(due: &[DueChecklist]) -> Markup {
     html! {
         ul.due-checklists {
             @for d in due {
