@@ -8,7 +8,10 @@ https://countdown.anteater-loggerhead.ts.net. It has no LAN port.
   `tailscale serve` terminates HTTPS and proxies to the app on
   `127.0.0.2:8787`. The app gets an explicit env allowlist, never the
   whole `.env`.
-- `serve.json`: the serve config. Funnel is off.
+- `serve.json`: the serve config. Funnel is off. Do not add an
+  `AllowFunnel` key, even set to `false`. Any `AllowFunnel` entry
+  makes Tailscale publish a public DNS record for the node. iPhones
+  then reach the Funnel relay instead of the tailnet, and fail.
 - `backup.sh` and `com.zachbanks.countdown-backup.plist`: the nightly
   backup (04:20) to `~/backups/countdown/`, kept 14 days.
 
