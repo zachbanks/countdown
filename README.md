@@ -620,6 +620,7 @@ npm run build     # rebuild assets/app.js; commit it with the source
 cargo test --workspace          # unit + doc + integration tests
 cargo clippy --workspace --all-targets -- -D warnings
 cd crates/countdown/web && npm run check   # tsc, node tests, bundle is current
+npm run overflow -- http://127.0.0.1:8787/  # fails if the page scrolls sideways at 390 px (needs Chrome)
 ```
 
 ## Design
