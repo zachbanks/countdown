@@ -123,4 +123,6 @@ CREATE TABLE checklist_items (
 CREATE INDEX checklist_items_by_checklist ON checklist_items(checklist_id, position);
 CREATE INDEX checklists_by_due ON checklists(due_local);
 "#,
+    // The detailed countdown in the last 7 days, per entry; on for all.
+    "ALTER TABLE entries ADD COLUMN detailed_countdown INTEGER NOT NULL DEFAULT 1;",
 ];

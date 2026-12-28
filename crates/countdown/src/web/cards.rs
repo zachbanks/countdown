@@ -1,6 +1,6 @@
 //! Countdown cards, the quick-add form and its preview.
 
-use super::layout::{breakdown, error_line, offset_text, title_case, when};
+use super::layout::{breakdown, error_line, offset_text, timer, title_case, when};
 use super::reminders::{by_time, chip};
 use crate::app::QuickAddPreview;
 use crate::view::EntryView;
@@ -17,11 +17,15 @@ pub fn card(entry: &EntryView) -> Markup {
                 span.title { (entry.title) }
                 span.grip aria-hidden="true" title="Drag to Reorder" { "⠿" }
             }
-            div.count {
-                span.num { (countdown.value) }
-                @if !countdown.unit.is_empty() { span.unit { (title_case(&countdown.unit)) } }
+            @if entry.detailed_countdown && countdown.within_week() {
+                (timer(&entry.target, Some(countdown.seconds_left)))
+            } @else {
+                div.count {
+                    span.num { (countdown.value) }
+                    @if !countdown.unit.is_empty() { span.unit { (title_case(&countdown.unit)) } }
+                }
+                (breakdown(countdown))
             }
-            (breakdown(countdown))
             div.when {
                 (when(&entry.target))
                 @if let Some(text) = &entry.repeat_text { span.repeat title="Repeats" { "↻ " (text) } }

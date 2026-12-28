@@ -154,6 +154,9 @@
     const s = Math.abs(Math.round(seconds));
     return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
   }
+  function timerTexts(seconds) {
+    return durationParts(seconds).map((v, i) => i === 0 ? String(v) : pad(v));
+  }
   function hoursLeftText(seconds) {
     const minutes = Math.ceil(Math.max(0, seconds) / 60);
     return `${Math.floor(minutes / 60)}h ${minutes % 60}m left`;
@@ -527,24 +530,25 @@
   }
 
   // src/timers.ts
-  var entryTimer;
+  var timers;
   var clockTimer;
-  function startEntryTimer() {
-    clearInterval(entryTimer);
-    const timer = $(".timer[data-target]");
-    if (!timer) return;
-    const target = Date.parse(timer.dataset["target"] ?? "");
-    const blocks = $$(".block .num", timer);
-    const tick = () => {
-      const diff = Math.round((target - Date.now()) / 1e3);
-      timer.classList.toggle("past", diff < 0);
-      durationParts(diff).forEach((v, i) => {
-        const block = blocks[i];
-        if (block) block.textContent = i === 0 ? String(v) : pad(v);
-      });
-    };
+  function startTimers() {
+    clearInterval(timers);
+    const all = $$(".timer[data-target]");
+    if (!all.length) return;
+    const tick = () => all.forEach(renderTimer);
     tick();
-    entryTimer = setInterval(tick, 1e3);
+    timers = setInterval(tick, 1e3);
+  }
+  function renderTimer(timer) {
+    const left = Math.round((Date.parse(timer.dataset["target"] ?? "") - Date.now()) / 1e3);
+    const diff = timer.hasAttribute("data-stop-at-zero") ? Math.max(0, left) : left;
+    timer.classList.toggle("past", diff < 0);
+    const blocks = $$(".block .num", timer);
+    timerTexts(diff).forEach((text, i) => {
+      const block = blocks[i];
+      if (block) block.textContent = text;
+    });
   }
   function startClock() {
     clearTimeout(clockTimer);
@@ -630,7 +634,7 @@
     });
   }
   function boot() {
-    startEntryTimer();
+    startTimers();
     startClock();
     restoreSheets();
     restoreGuide();
@@ -643,7 +647,7 @@
   installMarkupHooks();
   onPageReady(boot);
   document.addEventListener("htmx:afterSettle", () => {
-    startEntryTimer();
+    startTimers();
     startClock();
   });
 })();

@@ -14,6 +14,11 @@ export function durationParts(seconds: number): DurationParts {
   return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
 }
 
+/** A timer's block texts: days as is, then two-digit hours, minutes, seconds. */
+export function timerTexts(seconds: number): string[] {
+  return durationParts(seconds).map((v, i) => (i === 0 ? String(v) : pad(v)));
+}
+
 /** A card's hours countdown, "5h 12m left": minutes round up, as on the server. */
 export function hoursLeftText(seconds: number): string {
   const minutes = Math.ceil(Math.max(0, seconds) / 60);

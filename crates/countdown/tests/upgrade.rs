@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{Harness, alert_statuses, pairs, to_version_5};
+use common::{Harness, alert_statuses, pairs, to_version_5, to_version_7};
 use countdown::store::Store;
 
 /// Turns the database back into a version 1 one, as the old server left
@@ -96,4 +96,16 @@ async fn the_old_home_assistant_keys_are_removed() {
         store.setting("notify.pushover_user").unwrap().as_deref(),
         Some("kept")
     );
+}
+
+#[tokio::test]
+async fn existing_entries_get_the_detailed_countdown_on() {
+    let mut h = Harness::new();
+    let trip = h.add("Trip 7/12/2026 9am").await;
+    to_version_7(&rusqlite::Connection::open(h.db_path()).unwrap());
+
+    h.restart();
+    let trip = h.get(&format!("/api/v1/entries/{}", trip["id"])).await;
+    assert_eq!(trip["detailed_countdown"], true);
+    assert!(h.html("/cards").await.contains("card-timer"));
 }

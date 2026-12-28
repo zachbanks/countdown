@@ -1,27 +1,33 @@
-/** The live timers: the entry page's countdown and the clock banner. */
+/** The live timers: countdown timers and the clock banner. */
 import { $, $$ } from "./dom.ts";
-import { dayAndWeek, durationParts, hoursLeftText, pad, utcOffset } from "./format.ts";
+import { dayAndWeek, hoursLeftText, timerTexts, utcOffset } from "./format.ts";
 
-let entryTimer: ReturnType<typeof setInterval> | undefined;
+let timers: ReturnType<typeof setInterval> | undefined;
 let clockTimer: ReturnType<typeof setTimeout> | undefined;
 
-/** Ticks the entry page timer (days, hours, minutes, seconds), if there is one. */
-export function startEntryTimer(): void {
-  clearInterval(entryTimer);
-  const timer = $(".timer[data-target]");
-  if (!timer) return;
-  const target = Date.parse(timer.dataset["target"] ?? "");
-  const blocks = $$(".block .num", timer);
-  const tick = (): void => {
-    const diff = Math.round((target - Date.now()) / 1000);
-    timer.classList.toggle("past", diff < 0);
-    durationParts(diff).forEach((v, i) => {
-      const block = blocks[i];
-      if (block) block.textContent = i === 0 ? String(v) : pad(v);
-    });
-  };
+/**
+ * Ticks every timer on the page (days, hours, minutes, seconds): the
+ * entry page's, and detailed countdown cards. Card timers stop at zero;
+ * the next board refresh shows the card's plain countdown.
+ */
+export function startTimers(): void {
+  clearInterval(timers);
+  const all = $$(".timer[data-target]");
+  if (!all.length) return;
+  const tick = (): void => all.forEach(renderTimer);
   tick();
-  entryTimer = setInterval(tick, 1000);
+  timers = setInterval(tick, 1000);
+}
+
+function renderTimer(timer: HTMLElement): void {
+  const left = Math.round((Date.parse(timer.dataset["target"] ?? "") - Date.now()) / 1000);
+  const diff = timer.hasAttribute("data-stop-at-zero") ? Math.max(0, left) : left;
+  timer.classList.toggle("past", diff < 0);
+  const blocks = $$(".block .num", timer);
+  timerTexts(diff).forEach((text, i) => {
+    const block = blocks[i];
+    if (block) block.textContent = text;
+  });
 }
 
 /** Ticks the clock banner, waking just after each whole second. */

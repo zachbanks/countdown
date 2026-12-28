@@ -10,7 +10,7 @@ import { shownText } from "./format.ts";
 import { installKeys } from "./keys.ts";
 import { installPalette, togglePalette } from "./palette.ts";
 import { entryOfEdit } from "./paths.ts";
-import { startClock, startEntryTimer } from "./timers.ts";
+import { startClock, startTimers } from "./timers.ts";
 
 const COPIED_MS = 1500;
 
@@ -48,7 +48,7 @@ function installMarkupHooks(): void {
 }
 
 function boot(): void {
-  startEntryTimer();
+  startTimers();
   startClock();
   restoreSheets();
   restoreGuide();
@@ -62,6 +62,6 @@ installForms();
 installMarkupHooks();
 onPageReady(boot);
 document.addEventListener("htmx:afterSettle", () => {
-  startEntryTimer();
+  startTimers();
   startClock();
 });

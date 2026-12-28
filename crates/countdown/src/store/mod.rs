@@ -251,9 +251,10 @@ impl Store {
         self.conn.execute(
             "INSERT INTO entries (id, title, date_text, target_local, current_local, has_time,
              zone, note, urls, template_id, color, offsets, channels, priority, repeat,
-             occurrence, state, created_at, updated_at, trashed_at, group_name)
+             occurrence, state, created_at, updated_at, trashed_at, group_name,
+             detailed_countdown)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16,
-             ?17, ?18, ?19, ?20, ?21)
+             ?17, ?18, ?19, ?20, ?21, ?22)
              ON CONFLICT(id) DO UPDATE SET title = excluded.title,
              date_text = excluded.date_text, target_local = excluded.target_local,
              current_local = excluded.current_local,
@@ -263,7 +264,8 @@ impl Store {
              channels = excluded.channels, priority = excluded.priority,
              repeat = excluded.repeat, occurrence = excluded.occurrence,
              state = excluded.state, updated_at = excluded.updated_at,
-             trashed_at = excluded.trashed_at, group_name = excluded.group_name",
+             trashed_at = excluded.trashed_at, group_name = excluded.group_name,
+             detailed_countdown = excluded.detailed_countdown",
             params![
                 (e.id != 0).then_some(e.id),
                 e.title,
@@ -286,6 +288,7 @@ impl Store {
                 ts(e.updated_at),
                 e.trashed_at.map(ts),
                 e.group,
+                e.detailed_countdown,
             ],
         )?;
         Ok(self.saved_id(e.id))

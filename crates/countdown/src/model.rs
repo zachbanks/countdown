@@ -317,6 +317,9 @@ pub struct Entry {
     pub repeat: Option<Option<Repeat>>,
     /// The group it is shown in on the board; `None` is ungrouped.
     pub group: Option<String>,
+    /// Within 7 days of the target, the card shows days, hours, minutes
+    /// and seconds left.
+    pub detailed_countdown: bool,
     /// How many times the entry has moved to a new occurrence. Alerts
     /// belong to one occurrence.
     pub occurrence: u32,

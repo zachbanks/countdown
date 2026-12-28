@@ -210,6 +210,38 @@ pub fn when(target: &TargetView) -> Markup {
     }
 }
 
+/// The days, hours, minutes and seconds left, in blocks that app.js
+/// ticks from `data-target`. A card passes `seconds_left` to fill them
+/// before the script runs; card timers stop at zero.
+pub fn timer(target: &TargetView, seconds_left: Option<i64>) -> Markup {
+    let instant = target
+        .instant
+        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let nums = match seconds_left.map(|s| s.max(0)) {
+        Some(s) => [s / 86_400, s / 3600 % 24, s / 60 % 60, s % 60]
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                if i == 0 {
+                    n.to_string()
+                } else {
+                    format!("{n:02}")
+                }
+            })
+            .collect(),
+        None => vec!["--".to_string(); 4],
+    };
+    let card = seconds_left.is_some();
+    html! {
+        div.timer.card-timer[card] data-target=(instant) data-all-day[!target.has_time]
+            data-stop-at-zero[card] {
+            @for (num, unit) in nums.iter().zip(["Days", "Hours", "Minutes", "Seconds"]) {
+                div.block { span.num { (num) } span.unit { (unit) } }
+            }
+        }
+    }
+}
+
 /// The breakdown line ("2 Months, 17 Days"), unless it adds nothing.
 pub fn breakdown(countdown: &Countdown) -> Markup {
     let text = &countdown.breakdown;

@@ -136,6 +136,7 @@ pub fn new_entry(
         priority: None,
         repeat: repeat.map(Some),
         group,
+        detailed_countdown: true,
         occurrence: 0,
         state: EntryState::Active,
         created_at: now,
@@ -190,6 +191,9 @@ pub fn apply_entry_input(
     }
     if let Some(value) = input.group.take() {
         entry.group = group(value)?;
+    }
+    if let Some(on) = input.detailed_countdown.take() {
+        entry.detailed_countdown = on;
     }
     if let Some(urls) = input.urls.take() {
         entry.urls = urls
