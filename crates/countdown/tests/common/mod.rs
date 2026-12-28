@@ -293,9 +293,20 @@ const AFTER_V5: [&str; 4] = [
     "checklist_templates",
 ];
 
+/// Turns the database back into a version 7 one: no detailed countdown
+/// setting.
+pub fn to_version_7(conn: &rusqlite::Connection) {
+    conn.execute_batch(
+        "ALTER TABLE entries DROP COLUMN detailed_countdown;
+         PRAGMA user_version = 7;",
+    )
+    .unwrap();
+}
+
 /// Turns the database back into a version 5 one: no checklist tables.
 /// Older downgrades start here.
 pub fn to_version_5(conn: &rusqlite::Connection) {
+    to_version_7(conn);
     for table in AFTER_V5 {
         conn.execute_batch(&format!("DROP TABLE {table};")).unwrap();
     }

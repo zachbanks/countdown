@@ -12,15 +12,15 @@ use serde_json::json;
 async fn countdowns_page_shows_cards_soonest_first() {
     let h = Harness::new();
     h.add("Passport 3/1/2027 #renewal").await;
-    h.add("Dentist 7/15/2026").await;
+    h.add("Dentist 7/20/2026").await;
 
     let html = h.html("/").await;
     assert!(html.contains("name=\"line\""), "quick-add field: {html}");
     let dentist = html.find(&card("Dentist")).expect("dentist card");
     let passport = html.find(&card("Passport")).expect("passport card");
     assert!(dentist < passport, "soonest first");
-    assert!(html.contains(">7<"), "dentist days left: {html}");
-    assert!(html.contains("Wednesday, July 15, 2026"));
+    assert!(html.contains(">12<"), "dentist days left: {html}");
+    assert!(html.contains("Monday, July 20, 2026"));
 }
 
 #[tokio::test]

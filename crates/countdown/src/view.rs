@@ -79,10 +79,21 @@ pub struct Countdown {
     pub breakdown: String,
     /// Signed whole days from today to the target date (home zone).
     pub days: i64,
+    /// Signed seconds from now to the target instant (an all-day target
+    /// is the start of its day, home zone).
+    pub seconds_left: i64,
     pub past: bool,
 }
 
+/// How close the detailed countdown starts: 7 days.
+const DETAILED_SECONDS: i64 = 7 * 86_400;
+
 impl Countdown {
+    /// The target is still ahead and at most 7 days away.
+    pub fn within_week(&self) -> bool {
+        (1..=DETAILED_SECONDS).contains(&self.seconds_left)
+    }
+
     /// One line: "42 days", "Today", "5h 12m left", "3 days ago".
     pub fn text(&self) -> String {
         if self.unit.is_empty() {
@@ -106,6 +117,7 @@ pub fn countdown(target: &ParsedExpr, home: Tz, now: DateTime<Utc>) -> Countdown
             unit: "left".into(),
             breakdown: ClockStyle::Hour12.format(local),
             days,
+            seconds_left: remaining.num_seconds(),
             past: false,
         };
     }
@@ -125,6 +137,7 @@ pub fn countdown(target: &ParsedExpr, home: Tz, now: DateTime<Utc>) -> Countdown
         unit,
         breakdown,
         days,
+        seconds_left: remaining.num_seconds(),
         past,
     }
 }
@@ -244,6 +257,8 @@ pub struct EntryView {
     pub repeat_text: Option<String>,
     /// The board group; `None` is ungrouped.
     pub group: Option<String>,
+    /// Within 7 days, cards show days, hours, minutes and seconds left.
+    pub detailed_countdown: bool,
     /// Which values are set on the entry itself (not from its template).
     pub overrides: Overrides,
     pub occurrence: u32,
@@ -325,6 +340,7 @@ impl EntryView {
             repeat: effective.repeat.map(|r| r.to_string()),
             repeat_text: effective.repeat.map(|r| r.describe()),
             group: entry.group.clone(),
+            detailed_countdown: entry.detailed_countdown,
             overrides: Overrides {
                 template: entry.template_id.is_some(),
                 offsets: entry.offsets.is_some(),

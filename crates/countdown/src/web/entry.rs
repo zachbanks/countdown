@@ -4,7 +4,7 @@ use super::color::color_field;
 use super::groups::group_picker;
 use super::layout::{
     alert_list_text, blank_none, breakdown, channel_list, channels_field, choice, error_line,
-    offsets_help, page, repeat_field, text_field, title_case, when,
+    offsets_help, page, repeat_field, text_field, timer, title_case, when,
 };
 use super::{AppState, WebResult, rerender};
 use crate::app::{App, AppResult, ChecklistView, EntryInput, TemplateView};
@@ -37,6 +37,8 @@ pub struct EntryForm {
     group: Option<String>,
     /// A new group name typed in the picker; wins over `group`.
     new_group: Option<String>,
+    /// "on" or "off": the detailed countdown in the last 7 days.
+    detailed_countdown: Option<String>,
 }
 
 impl EntryForm {
@@ -59,6 +61,7 @@ impl EntryForm {
                 .then(|| entry.repeat.clone().unwrap_or_else(|| "never".into())),
             group: Some(entry.group.clone().unwrap_or_default()),
             new_group: None,
+            detailed_countdown: Some(on_off(entry.detailed_countdown).into()),
         }
     }
 
@@ -84,6 +87,12 @@ impl EntryForm {
                 .filter(|g| !g.trim().is_empty())
                 .or(self.group)
                 .map(Some),
+            // Anything but "on" or "off" leaves the setting alone.
+            detailed_countdown: match self.detailed_countdown.as_deref() {
+                Some("on") => Some(true),
+                Some("off") => Some(false),
+                _ => None,
+            },
         }
     }
 }
@@ -211,19 +220,11 @@ fn edit_page(
 }
 
 fn summary(entry: &EntryView) -> Markup {
-    let target = entry
-        .target
-        .instant
-        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     html! {
         a.back href="/" { "← Countdowns" kbd { "B" } }
         h1.entry-title { (entry.title) }
         div.when { (when(&entry.target)) }
-        div.timer data-target=(target) data-all-day[!entry.target.has_time] {
-            @for unit in ["Days", "Hours", "Minutes", "Seconds"] {
-                div.block { span.num { "--" } span.unit { (unit) } }
-            }
-        }
+        (timer(&entry.target, None))
         div.timer-caption { (title_case(&entry.countdown.text())) }
         (breakdown(&entry.countdown))
         @if !entry.note.is_empty() { p { (linkify(&entry.note)) } }
@@ -258,6 +259,9 @@ fn edit_form(entry: &EntryView, form: &EntryForm, choices: &Choices) -> Markup {
             (text_field("Channels", "channels", &value(&form.channels), &inherited_channels))
             span.help { "ha, pushover, both (ha,pushover) or none. Blank follows the template." }
             (repeat_field(&value(&form.repeat), "Blank Follows the Template"))
+            (choice("detailed_countdown", "Detailed Countdown", &value(&form.detailed_countdown),
+                &[("on", "On"), ("off", "Off")]))
+            span.help { "In the last 7 days, the card shows days, hours, minutes and seconds left." }
             }
             div.row.form-buttons {
                 button type="submit" { "Save" kbd { "⌘↵" } }
@@ -265,6 +269,10 @@ fn edit_form(entry: &EntryView, form: &EntryForm, choices: &Choices) -> Markup {
             }
         }
     }
+}
+
+fn on_off(on: bool) -> &'static str {
+    if on { "on" } else { "off" }
 }
 
 /// Every template, plus a blank choice that follows whichever template

@@ -50,6 +50,8 @@ pub struct EntryInput {
     /// The group shown on the board; "" or `null` is ungrouped.
     #[serde(default, deserialize_with = "nullable")]
     pub group: Option<Option<String>>,
+    /// The detailed countdown in the last 7 days; on for new entries.
+    pub detailed_countdown: Option<bool>,
 }
 
 /// Fields to create or change a template.

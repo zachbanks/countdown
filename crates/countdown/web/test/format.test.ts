@@ -6,6 +6,7 @@ import {
   durationParts,
   score,
   textToIso,
+  timerTexts,
   utcOffset,
   withPickedDate,
   shownText,
@@ -21,6 +22,12 @@ test("durationParts splits seconds into days, hours, minutes, seconds", () => {
   assert.deepEqual(durationParts(0), [0, 0, 0, 0]);
   assert.deepEqual(durationParts(90061), [1, 1, 1, 1]);
   assert.deepEqual(durationParts(-61), [0, 0, 1, 1]);
+});
+
+test("timerTexts shows days, then two-digit hours, minutes and seconds", () => {
+  assert.deepEqual(timerTexts(7 * 86400), ["7", "00", "00", "00"]);
+  assert.deepEqual(timerTexts(6 * 86400 + 14 * 3600 + 5 * 60 + 9), ["6", "14", "05", "09"]);
+  assert.deepEqual(timerTexts(0), ["0", "00", "00", "00"]);
 });
 
 test("utcOffset turns Intl offsets into UTC labels", () => {

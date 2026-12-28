@@ -407,7 +407,12 @@ needs the token.
 - **Countdowns:** a live clock (home zone, UTC offset, Zulu time, day
   of the year, ISO week, and the next event counting down), a quick-add
   field with a live preview, then one card per entry: the title, then
-  the days in large type. Click the clock's time or date to copy it;
+  the days in large type. Within 7 days of the date (the start of the
+  day for an all-day entry), a card shows a live days, hours, minutes
+  and seconds timer instead; it stops at zero, and the card goes back to
+  its plain view on the next reload. Turn it off per entry with the
+  edit page's Detailed Countdown field (API: `detailed_countdown`,
+  default `true`). Click the clock's time or date to copy it;
   Settings → Appearance → Clock picks 12 or 24 hour. Sort them Soonest first, Latest first, or in
   a Custom order you set by dragging (or with Shift J / Shift K). The
   custom order is kept while a date sort is chosen. Done entries are

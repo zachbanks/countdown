@@ -177,6 +177,10 @@ legend { font-size: .8rem; padding: 0 .35rem; }
 .card .when { color: var(--muted); font-size: .78rem; margin-top: .15rem; }
 .card .when .repeat { margin-left: .5rem; color: var(--accent); white-space: nowrap; }
 .card.past { opacity: .6; }
+.card .timer { gap: .3rem; margin-top: .35rem; }
+.card .timer .block { padding: .45rem .2rem .35rem; }
+.card .timer .num { font-size: 1.5rem; letter-spacing: -.01em; }
+.card .timer .unit { margin-top: .2rem; font-size: .62rem; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; margin-top: .45rem; }
 .chips .section-label { font-size: .64rem; margin: 0 .3rem 0 0; }
 .chip { font-size: .68rem; padding: .05rem .4rem; border-radius: 4px; border: 1px solid var(--line);
@@ -265,8 +269,13 @@ dl.keys kbd { margin: 0; }
   .preview { min-height: 0; margin: .35rem 0 .25rem; }
   .side .section-label, kbd, .desktop-only { display: none; }
   .quick input, .quick button { min-height: 44px; font-size: 16px; }
-  .cards { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  /* minmax(0, …): a card timer must not widen its column. */
+  .cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
   .card .num { font-size: 2rem; }
+  .card .timer { gap: .2rem; }
+  .card .timer .block { padding: .4rem .1rem .3rem; min-width: 0; }
+  .card .timer .num { font-size: 1.15rem; }
+  .card .timer .unit { font-size: .52rem; letter-spacing: 0; }
   .card .grip { opacity: .6; font-size: 1.2rem; padding: .2rem .35rem; }
   .panel-grid { grid-template-columns: 1fr; }
   .two { grid-template-columns: 1fr; }
