@@ -26,6 +26,14 @@ const REFRESH: &str = "every 60s";
 pub struct ListQuery {
     /// An entry just trashed or archived: offer to undo it.
     undone: Option<i64>,
+    /// `1` shows past countdowns; they are hidden by default.
+    past: Option<String>,
+}
+
+impl ListQuery {
+    fn show_past(&self) -> bool {
+        self.past.as_deref() == Some("1")
+    }
 }
 
 #[derive(Deserialize)]
@@ -34,10 +42,14 @@ pub struct LineForm {
     line: String,
 }
 
-/// Active and Done cards, in the chosen sort.
+/// Active and Done cards, in the chosen sort. Past cards (dated before
+/// today, home zone) are left out unless `show_past`.
 struct Lists {
     active: Vec<EntryView>,
     done: Vec<EntryView>,
+    show_past: bool,
+    /// How many cards are past, shown or not.
+    past: usize,
     sort: CardSort,
     /// The clock banner, for the full page.
     clock: Markup,
@@ -46,15 +58,27 @@ struct Lists {
 }
 
 impl Lists {
-    fn load(app: &App) -> AppResult<Lists> {
+    fn load(app: &App, show_past: bool) -> AppResult<Lists> {
         let now = app.now();
-        let active = app.entries(EntryState::Active)?;
+        let mut active = app.entries(EntryState::Active)?;
+        let mut done = app.entries(EntryState::Done)?;
         let next = super::clock::soonest(&active, now);
         let clock = super::clock::banner(now, app.home_zone()?, next, app.clock_12h()?);
+        let past = active
+            .iter()
+            .chain(&done)
+            .filter(|e| e.countdown.past)
+            .count();
+        if !show_past {
+            active.retain(|e| !e.countdown.past);
+            done.retain(|e| !e.countdown.past);
+        }
         Ok(Lists {
             clock,
             active,
-            done: app.entries(EntryState::Done)?,
+            done,
+            show_past,
+            past,
             sort: app.card_sort()?,
             due: app.checklists_due(None, None)?,
         })
@@ -64,7 +88,11 @@ impl Lists {
         html! {
             @if self.active.is_empty() {
                 div.empty {
-                    p { "Nothing counting down yet." }
+                    @if self.past > 0 && !self.show_past {
+                        p { "Every countdown is past." }
+                    } @else {
+                        p { "Nothing counting down yet." }
+                    }
                     p.help { "Type a name and a date in New Countdown, or press N." }
                 }
             }
@@ -73,6 +101,24 @@ impl Lists {
                 h2.section-label { "Done" }
                 (cards(&self.done, false))
             }
+            @if self.past > 0 {
+                p.past-toggle {
+                    @if self.show_past {
+                        a.button.plain href="/" { "Hide Past" }
+                    } @else {
+                        a.button.plain href="/?past=1" { "Show Past (" (self.past) ")" }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Where the periodic refresh loads the cards from.
+    fn refresh_url(&self) -> &'static str {
+        if self.show_past {
+            "/cards?past=1"
+        } else {
+            "/cards"
         }
     }
 }
@@ -99,7 +145,7 @@ fn sort_control(current: CardSort) -> Markup {
 pub async fn countdowns(State(app): State<AppState>, Query(q): Query<ListQuery>) -> WebResult {
     let undo = q.undone.map(|id| app.entry(id)).transpose()?;
     Ok(countdowns_page(
-        &Lists::load(&app)?,
+        &Lists::load(&app, q.show_past())?,
         undo.as_ref(),
         "",
         None,
@@ -107,8 +153,8 @@ pub async fn countdowns(State(app): State<AppState>, Query(q): Query<ListQuery>)
 }
 
 /// Just the cards, for the periodic htmx refresh.
-pub async fn card_lists(State(app): State<AppState>) -> WebResult {
-    let lists = Lists::load(&app)?;
+pub async fn card_lists(State(app): State<AppState>, Query(q): Query<ListQuery>) -> WebResult {
+    let lists = Lists::load(&app, q.show_past())?;
     Ok(html! { (lists.markup()) (today_banner(&lists.due, true)) })
 }
 
@@ -136,7 +182,7 @@ fn countdowns_page(
                         h1 { "Countdowns" span.total { (lists.active.len()) } }
                         (sort_control(lists.sort))
                     }
-                    div #card-lists hx-get="/cards" hx-trigger=(REFRESH) { (lists.markup()) }
+                    div #card-lists hx-get=(lists.refresh_url()) hx-trigger=(REFRESH) { (lists.markup()) }
                 }
             }
         },
@@ -171,7 +217,7 @@ pub async fn quick_add(State(app): State<AppState>, Form(form): Form<LineForm>) 
         Ok(_) => Redirect::to("/").into_response(),
         Err(err) => rerender(err, |message| {
             Ok(countdowns_page(
-                &Lists::load(&app)?,
+                &Lists::load(&app, false)?,
                 None,
                 &form.line,
                 Some(message),
