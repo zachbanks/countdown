@@ -26,6 +26,16 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Test
         run: cargo test --workspace
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Board fits a 390 px phone
+        run: |
+          cargo build -q
+          COUNTDOWN_API_TOKEN=ci COUNTDOWN_DB="$RUNNER_TEMP/ci.db" COUNTDOWN_ADDR=127.0.0.1:8787 \
+            target/debug/countdown &
+          for _ in $(seq 1 30); do curl -fs http://127.0.0.1:8787/ > /dev/null && break; sleep 1; done
+          node crates/countdown/web/scripts/overflow.ts http://127.0.0.1:8787/
 
   web:
     # The browser code is TypeScript in crates/countdown/web. The built
