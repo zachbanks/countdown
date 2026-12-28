@@ -416,7 +416,11 @@ needs the token.
   Settings → Appearance → Clock picks 12 or 24 hour. Sort them Soonest first, Latest first, or in
   a Custom order you set by dragging (or with Shift J / Shift K). The
   custom order is kept while a date sort is chosen. Done entries are
-  listed below. The cards reload every minute.
+  listed below. Past entries (dated before today in the home zone) are
+  hidden; Show Past at the bottom of the list opens `/?past=1` with
+  them, and Hide Past goes back. An entry dated today stays all day,
+  and a repeating entry shows its next date. The API is not filtered.
+  The cards reload every minute.
   After a delete or archive, an Undo button shows at the top.
 - **Entry page:** a live timer (days, hours, minutes, seconds) and the
   alerts. Edit (or E) opens the edit page; Esc goes back without saving.
